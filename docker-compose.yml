@@ -1,0 +1,9 @@
+# Optional: PostgreSQL only. Run backend with --spring.profiles.active=postgres
+services:
+  postgres:
+    image: postgres:16
+    environment: { POSTGRES_DB: logsense, POSTGRES_USER: logsense, POSTGRES_PASSWORD: logsense }
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+volumes:
+  pgdata:

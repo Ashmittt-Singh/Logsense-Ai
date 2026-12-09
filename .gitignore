@@ -1,0 +1,6 @@
+target/
+data/
+__pycache__/
+.venv/
+*.class
+.idea/

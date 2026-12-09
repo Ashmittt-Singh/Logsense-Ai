@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LogSense AI</title>
+<style>
+:root{--bg:#0b1020;--card:#151b2e;--text:#e6e9f2;--mute:#8b93ab;--info:#3b82f6;--warn:#f59e0b;--err:#ef4444;--crit:#a855f7}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--text);padding:24px;max-width:1100px;margin:auto}
+h1{margin:0 0 4px}.sub{color:var(--mute);margin-bottom:20px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.card{background:var(--card);border-radius:12px;padding:16px}.card b{font-size:28px;display:block}
+.tools{display:flex;gap:8px;margin-bottom:12px}select{background:var(--card);color:var(--text);border:1px solid #2a3350;border-radius:8px;padding:8px}
+.wrap{overflow-x:auto;background:var(--card);border-radius:12px}table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid #222a44;font-size:14px}th{color:var(--mute)}
+.INFO{color:var(--info)}.WARNING{color:var(--warn)}.ERROR{color:var(--err)}.CRITICAL{color:var(--crit)}
+</style></head><body>
+<h1>LogSense AI</h1><div class="sub">Application monitoring &amp; log analysis · auto-refresh every 5s</div>
+<div class="cards" id="cards"></div>
+<div class="tools"><select id="lvl"><option value="">All levels</option><option>INFO</option><option>WARNING</option><option>ERROR</option><option>CRITICAL</option></select></div>
+<div class="wrap"><table><thead><tr><th>Time</th><th>Application</th><th>Level</th><th>Message</th></tr></thead><tbody id="rows"></tbody></table></div>
+<script>
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function load(){
+  try{
+    const lvl=document.getElementById('lvl').value;
+    const [s,l]=await Promise.all([fetch('/api/v1/stats').then(r=>r.json()),fetch('/api/v1/logs?limit=100&level='+lvl).then(r=>r.json())]);
+    document.getElementById('cards').innerHTML=Object.entries(s).map(([k,v])=>`<div class="card"><span class="${k}">${k}</span><b>${v}</b></div>`).join('');
+    document.getElementById('rows').innerHTML=l.length?l.map(x=>`<tr><td>${new Date(x.timestamp).toLocaleString()}</td><td>${esc(x.applicationName)}</td><td class="${x.level}">${x.level}</td><td>${esc(x.message)}</td></tr>`).join(''):'<tr><td colspan="4">No logs yet. Run the log generator.</td></tr>';
+  }catch(e){console.error(e)}
+}
+document.getElementById('lvl').onchange=load;load();setInterval(load,5000);
+</script></body></html>
